@@ -1,0 +1,5 @@
+run,utc,image,core,nominal_kbit_s,seed,answers_checked,fpga_requests,fpga_bus_errors,fpga_arbitration_lost,result
+1,2026-12-31T14:16:44Z,486d1879bee5,anl_can,500,1,10046,10046,0,2441,PASS
+2,2026-12-31T14:17:16Z,ced0361e8806,anl_can_axil,500,1,10046,10046,0,2488,PASS
+3,2026-12-31T14:18:20Z,ced0361e8806,anl_can_axil,1000,1,10046,10046,0,0,PASS
+4,2026-12-31T14:18:45Z,486d1879bee5,anl_can,1000,1,10046,10046,0,0,PASS
