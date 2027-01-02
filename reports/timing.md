@@ -1,6 +1,6 @@
 # CAN timing and clock crossings
 
-**Both cores and both board designs met timing.** Vivado 2023.2 placed and routed them. Slack is in nanoseconds.
+**Both cores and the three board designs met timing.** Vivado 2023.2 placed and routed them. Slack is in nanoseconds.
 
 ## Cores alone
 
@@ -59,13 +59,13 @@ Vivado also gives four methodology warnings about the bus skew limits on the bit
 
 ## Nexys A7-100T designs
 
-The complete board examples use `xc7a100tcsg324-1`. Each has two CAN nodes, the test logic and a 24 MHz clock from an MMCM.
+The complete board examples use `xc7a100tcsg324-1`. Each has two CAN nodes, the test logic and a 24 MHz clock from an MMCM. The MicroBlaze design also has a processor at 100 MHz with its memory and peripherals.
 
-| Check | Native | AXI4-Lite |
-| --- | ---: | ---: |
-| Setup slack | +30.635 | +0.960 |
-| Hold slack | +0.101 | +0.023 |
-| Longest transmit pin delay | 9.581 ns | 11.476 ns |
-| Routing errors | 0 | 0 |
+| Check | Native | AXI4-Lite | MicroBlaze |
+| --- | ---: | ---: | ---: |
+| Setup slack | +30.635 | +0.960 | +0.549 |
+| Hold slack | +0.101 | +0.023 | +0.013 |
+| Longest transmit pin delay | 9.581 ns | 11.476 ns | 11.216 ns |
+| Routing errors | 0 | 0 | 0 |
 
-The AXI4-Lite design passed the same crossing audit for both instances. The transmit pin delay counts from the clock edge to the FPGA pad. It adds to the transceiver and cable delay and must fit in segment 1. These two designs have not been loaded into a board. The [hardware test](validation.md) used other images.
+The AXI4-Lite and the MicroBlaze design passed the same crossing audit for both instances. The transmit pin delay counts from the clock edge to the FPGA pad. It adds to the transceiver and cable delay and must fit in segment 1. All three images [ran on the board](validation.md#supplied-examples). The [test with the PEAK adapter](validation.md#images) used other images.

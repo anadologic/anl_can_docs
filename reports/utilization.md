@@ -1,6 +1,6 @@
 # CAN resource use
 
-Vivado 2023.2, after routing. No design uses block RAM or DSP blocks. The FIFOs use distributed RAM.
+Vivado 2023.2, after routing. The cores use no block RAM and no DSP blocks. The FIFOs use distributed RAM.
 
 ## Cores alone
 
@@ -32,10 +32,12 @@ Vivado moves and combines LUTs across these borders, so the rows do not add up e
 
 ## Nexys A7-100T designs
 
-| Resource | Native | AXI4-Lite |
-| --- | ---: | ---: |
-| Slice LUTs | 1,393 | 4,662 |
-| LUTs as distributed RAM | 0 | 272 |
-| Slice registers | 1,356 | 4,824 |
+| Resource | Native | AXI4-Lite | MicroBlaze |
+| --- | ---: | ---: | ---: |
+| Slice LUTs | 1,393 | 4,662 | 7,302 |
+| LUTs as memory | 0 | 272 | 411 |
+| Slice registers | 1,356 | 4,824 | 7,930 |
+| Block RAM tiles | 0 | 0 | 32 |
+| DSP blocks | 0 | 0 | 3 |
 
-Each design holds two nodes, a test sequencer and a serial result line. Do not use these totals as the cost of one core.
+Each design holds two nodes, a test sequencer or a processor, and a serial result line. The MicroBlaze design has FIFOs of 16 frames and four filters in each node. Its block RAM is the 128 KB program memory, and its DSP blocks belong to the multiplier of the processor. Do not use these totals as the cost of one core.

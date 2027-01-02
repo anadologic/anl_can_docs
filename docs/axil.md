@@ -79,7 +79,7 @@ SR bits 11, 10 and 9 indicate filter update busy, TX FIFO full and priority buff
 
 ## Software
 
-The C helpers pack frames and access the FIFOs. They are a small layer above the registers, without interrupt handling or bus-off policy.
+The C driver checks and sets the configuration, sends and receives frames, changes filters and acknowledges events. The register header names every offset and bit in this guide. The MicroBlaze example uses both with an interrupt controller.
 
 ## Compatibility limits
 

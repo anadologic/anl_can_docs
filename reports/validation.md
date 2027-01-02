@@ -1,8 +1,10 @@
 # Nexys A7-100T validation record
 
-**31 December 2026 · v1.0.0 · 4 of 4 hardware runs passed.** Both cores exchanged frames with a PEAK PCAN-USB adapter on a CAN bus at 500 kbit/s and at 1 Mbit/s. The PC checked **10,046 answers in each run**. Every answer was correct, and the FPGA counted no bus error.
+**4 of 4 runs with a PEAK adapter and 6 of 6 runs of the supplied examples passed.** Both cores exchanged frames with a PEAK PCAN-USB adapter on a CAN bus at 500 kbit/s and at 1 Mbit/s. The PC checked **10,046 answers in each run**. Every answer was correct, and the FPGA counted no bus error.
 
-[Results of the four runs (CSV)](nexys_a7_20261231.csv) · [Reproduction](reproduction.md) · [Timing](timing.md) · [Utilization](utilization.md) · [Simulation](verification.md)
+The adapter runs took place on 31 December 2026 with version 1.0.0. The [example runs](#supplied-examples) followed on 2 January 2027 with version 1.0.1. Both versions have the same RTL.
+
+[Adapter runs (CSV)](nexys_a7_20261231.csv) · [Example runs (CSV)](examples_20270102.csv) · [Reproduction](reproduction.md) · [Timing](timing.md) · [Utilization](utilization.md) · [Simulation](verification.md)
 
 ## Hardware setup
 
@@ -57,7 +59,7 @@ Set the termination switch of the transceiver board to ON. It puts 120 Ω betwee
 6. Check the LEDs. LD0 is on when the design runs, LD1 is on at 1 Mbit/s and LD7 is on in the AXI4-Lite design.
 7. Start the PC program with the same bit rate.
 
-## Results
+## Results with the adapter
 
 | Core | Nominal rate | Correct answers | Bus errors | Lost arbitrations |
 | --- | --- | ---: | ---: | ---: |
@@ -68,7 +70,7 @@ Set the termination switch of the transceiver board to ON. It puts 120 Ω betwee
 
 A lost arbitration is normal on a CAN bus. Both sides start together, the lower identifier wins and the other frame is sent again. The AXI4-Lite design counts interrupt events, so two losses close together can count once.
 
-## What each run checks
+## What each adapter run checks
 
 Each run had these steps. The program stops at the first difference.
 
@@ -79,7 +81,7 @@ Each run had these steps. The program stops at the first difference.
 
 ## Images
 
-The test designs answer each request with the same format, remote flag and length, the lowest identifier bit set and every data byte inverted. The AXI4-Lite design has a 100 MHz bus clock, a 64-frame RX FIFO, a 16-frame TX FIFO and four filters. It uses the interrupt, sends the answers through the TX FIFO and reports its counters through the priority buffer.
+The test designs of the adapter runs answer each request with the same format, remote flag and length, the lowest identifier bit set and every data byte inverted. The AXI4-Lite design has a 100 MHz bus clock, a 64-frame RX FIFO, a 16-frame TX FIFO and four filters. It uses the interrupt, sends the answers through the TX FIFO and reports its counters through the priority buffer.
 
 The images were loaded into volatile FPGA memory. Both test designs met timing after routing. They are lab fixtures and not part of the package.
 
@@ -88,14 +90,35 @@ The images were loaded into volatile FPGA memory. Both test designs met timing a
 | Native | `486d1879bee573383100c3a686be5446f3b4c2c82ebae9f6af194b508e646600` |
 | AXI4-Lite | `ced0361e8806aac1794422e742d227cedc2226e33cfa39c964a69dc331db9480` |
 
+## Supplied examples
+
+The three board examples of this package ran on the Nexys A7-100T at both rates. Only the USB cable was connected. SW0 was down, so both CAN nodes shared a bus inside the FPGA. The host script loaded each image, read the result line and compared the number of frames and their CRC-32 with its own calculation.
+
+| Design | Rate | Result line | Frames | Bus errors |
+| --- | --- | --- | ---: | ---: |
+| Native | 500 kbit/s | `CAN N I 05 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+| AXI4-Lite | 500 kbit/s | `CAN A I 05 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+| MicroBlaze | 500 kbit/s | `CAN M I 05 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+| Native | 1 Mbit/s | `CAN N I 10 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+| AXI4-Lite | 1 Mbit/s | `CAN A I 10 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+| MicroBlaze | 1 Mbit/s | `CAN M I 10 00 0058 0000 95452BC8` | 88 / 88 | 0 |
+
+The MicroBlaze firmware also checked an acceptance filter on each node in loopback before it sent the frames.
+
+| Example image | Bitstream SHA-256 |
+| --- | --- |
+| Native | `7b8f290f70f7fdeeb43e3b4f70fdcbba3b869a41baf06d48c166f84ce7c6551a` |
+| AXI4-Lite | `012311e445660fa5fcf44d03ce56bee000e691c7aa6270858009c3147cbef568` |
+| MicroBlaze | `3dfc02a8b83de4203feb39d4f85ff9d7fb8b16e9a7467170f26d3e26518356f7` |
+
 ## Scope
 
 These runs do not show the following.
 
-- **Arbitration at 1 Mbit/s.** No request and answer started together at this rate, so arbitration was tested on hardware at 500 kbit/s only.
+- **Arbitration at 1 Mbit/s on a cable.** No request and answer started together at this rate. The supplied examples tested arbitration at 1 Mbit/s on the board, but with the bus inside the FPGA.
 - **Error handling.** Disturbed frames, a missing acknowledgment, bus-off recovery and sleep were tested in [simulation](verification.md) only.
 - **Difficult buses.** Long cables, two terminations, more than two nodes, noise and other bit rates were not tested. The [clock offset test](verification.md#clock-tolerance) was also a simulation.
-- **The supplied board examples.** The two-node Nexys designs were simulated and built, but not loaded.
+- **The supplied examples on a cable.** They ran with the bus inside the FPGA. Their external mode needs two transceivers and was tested in simulation only.
 - **ISO 11898-1 conformance.** No conformance test was run, and the core is not certified.
 
 Test your own system with its final cable, termination, transceivers and nodes.

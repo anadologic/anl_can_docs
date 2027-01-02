@@ -1,6 +1,10 @@
 # CAN reproducibility
 
-All results in these reports were measured on the version 1.0.0 design on 31 December 2026, with QuestaSim 10.7c, Vivado 2023.2 and Python 3.11 on a Windows workstation. None of them comes from the engineering preview.
+The results were measured with QuestaSim 10.7c, Vivado 2023.2, Vitis 2023.2 and Python 3.11 on a Windows workstation. The RTL and the constraints of version 1.0.1 are the same as in version 1.0.0.
+
+| Measured on 31 December 2026 with version 1.0.0 | Measured on 1 and 2 January 2027 with version 1.0.1 |
+| --- | --- |
+| The four runs with the PEAK adapter, both cores routed alone and the maximum clock search | Both regressions, the injected faults, the driver test, the IP Catalog checks on nine families, the three board designs and their runs on the board |
 
 ## Inputs
 
@@ -9,26 +13,29 @@ For each group, sort the relative file paths in ascending order with forward sla
 | Input set | Files | SHA-256 |
 | --- | ---: | --- |
 | RTL only | 10 | `cab2c3c09c1d216864224f9ad5817a44b44b78521aa9f3ccf752ffc25f9a129b` |
-| RTL, simulation and benches | 18 | `96edb6774fe879e5026f9c5effe0daac940e51939cce6354ecdb78a5d5a92e98` |
-| Build, constraints, examples, RTL, simulation, software and benches | 39 | `b0f26f3c869a03ad8393a09801870daee45446b8ea8e377ac984e5cd5b378c82` |
-| Vivado IP package | 12 | `f5a33219a458070e6717c1c0b94b0d3acb2dc513eb5a9b3fa4f32af81e05a8bc` |
+| RTL, simulation and benches | 19 | `2872e2e30425db3d3b2ad99379734b856c8be6f8d51ed29d96deab2fe71b6c05` |
+| Build, constraints, examples, RTL, simulation, software and benches | 49 | `51856ea5dda6f3ac904de636b070243134671cdecb03c38ce524939383427509` |
+| Vivado IP package | 12 | `4f3f00d52a7400ad87d725bc2a17c271b9ffdad7702d56a7c028022f94f58318` |
 
 These rows use whole-file SHA-256 with LF line endings.
 
 | Evidence | SHA-256 |
 | --- | --- |
-| [Results of the 56 tests](regression_20261231.csv) | `3ae9f7d8aced645624adea51eb4a27a56ac51d4086f603f45d13773b9afe9f28` |
-| [Results of the injected faults](faults_20261231.csv) | `8013b69312da3025ae87a504726464e88512e39c2c53089d8f66d3fdbf29eeee` |
-| [Results of the hardware runs](nexys_a7_20261231.csv) | `b2df8ee1072c41c6f6411e343aafd0b5c172473ea3bc75edcfc83b5cc04391bc` |
+| [Results of the 56 tests](regression_20270101.csv) | `3ae9f7d8aced645624adea51eb4a27a56ac51d4086f603f45d13773b9afe9f28` |
+| [Results of the injected faults](faults_20270101.csv) | `266ed6b950baf380f28ac9ac126b15fd701f4de074dbfe8065e7b1c947ba2c13` |
+| [Results of the adapter runs](nexys_a7_20261231.csv) | `b2df8ee1072c41c6f6411e343aafd0b5c172473ea3bc75edcfc83b5cc04391bc` |
+| [Results of the example runs](examples_20270102.csv) | `3a9ae677025ba499938a5b60db8d2322f2ed2198bc6b291eb3a52f8d109a0f5e` |
 
 ## Package checks
 
 | Check | Result |
 | --- | --- |
-| File integrity | All 71 listed files matched the manifest. |
+| File integrity | All 82 listed files matched the manifest. |
 | Quick and full Questa regressions | Passed with zero errors and warnings. All 56 tests ran in full mode. |
 | Full Vivado XSim regression | Passed, with the same tests and check counts as Questa. |
 | Fault detection | The benches rejected all 42 RTL copies with one injected fault each. See the [verification report](verification.md#injected-rtl-faults). |
+| C driver | The host test passed with 669 checks in C99 and C11 without a compiler warning. |
+| MicroBlaze firmware | The compiled firmware passed in Vivado XSim at 1 Mbit/s, with the bus inside the FPGA and with two modeled transceivers. |
 | Host script self-test | Passed. |
 
 ## IP Catalog package
@@ -51,7 +58,7 @@ The default configuration, with two-frame FIFOs and no filters, was checked on `
 
 The configuration dialog accepted five valid parameter sets. It rejected eleven invalid values for the number of filters, the FIFO depths, the address width and the data width.
 
-The IP was also placed in a Vivado block design behind an AMD SmartConnect with a JTAG master. The design validated, with separate bus and CAN clocks and a level interrupt. Vivado assigned a range of 4 KB. With the default address width of 8 the registers repeat inside this range. Set the width to 12 to receive DECERR above the first 256 bytes. This block design was not simulated or implemented.
+The IP was also placed in a Vivado block design behind an AMD SmartConnect with a JTAG master. The design validated, with separate bus and CAN clocks and a level interrupt. Vivado assigned a range of 4 KB. With the default address width of 8 the registers repeat inside this range. Set the width to 12 to receive DECERR above the first 256 bytes. This block design was not simulated or implemented. The MicroBlaze example uses two instances of the IP in a block design that was simulated, implemented and run on a board.
 
 These runs contain the controller alone. They cover paths between registers and exclude paths through the ports, so slack in a complete design will differ. They make no claim about hardware behavior.
 
@@ -59,14 +66,15 @@ These runs contain the controller alone. They cover paths between registers and 
 
 | Design | Bitstream SHA-256 |
 | --- | --- |
-| Native | `5baaef31f7b3563e06432a098b95bee8b81c6a84a3bb1bdf27445ba9ba0de189` |
-| AXI4-Lite | `df2b96af3adf6f50bf544b33fee5cc015859e516cc9759444da1806940c6ca2e` |
+| Native | `7b8f290f70f7fdeeb43e3b4f70fdcbba3b869a41baf06d48c166f84ce7c6551a` |
+| AXI4-Lite | `012311e445660fa5fcf44d03ce56bee000e691c7aa6270858009c3147cbef568` |
+| MicroBlaze with firmware | `3dfc02a8b83de4203feb39d4f85ff9d7fb8b16e9a7467170f26d3e26518356f7` |
 
-The .bit header contains the build time, so a new build has a different digest. These two images have not been loaded into a board. The [validation report](validation.md#images) lists the images of the hardware test.
+The .bit header contains the build time, so a new build has a different digest. These images ran on the board in the [test of the supplied examples](validation.md#supplied-examples). The images of the adapter test have their own [list](validation.md#images).
 
 ## Procedure
 
-Run these commands in the root of the extracted customer package. Use Vivado 2023.2, Python 3 and QuestaSim 10.7c with vcover. Either simulator can run the regression. Run the strict package check before creating files.
+Run these commands in the root of the extracted customer package. Use Vivado 2023.2, Vitis 2023.2, Python 3 and QuestaSim 10.7c with vcover. Either simulator can run the regression. Run the strict package check before creating files.
 
 ```powershell
 python -I -B verify_package.py --strict
@@ -75,6 +83,7 @@ vsim -c -do "do sim/run.do full"
 vivado -mode batch -source build/ooc.tcl
 vivado -mode batch -source build/nexys.tcl -tclargs native
 vivado -mode batch -source build/nexys.tcl -tclargs axi
+python build/microblaze.py --simulate
 python examples/validate.py --self-test
 ```
 

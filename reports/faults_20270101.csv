@@ -1,5 +1,5 @@
 fault,file,result
-unchanged_native,,MISSED
+unchanged_native,,PASS
 crc_polynomial_bit,anl_can_protocol.vhd,CAUGHT ERR_ACK
 crc_error_not_reported,anl_can_protocol.vhd,CAUGHT BIT_FAULTS
 ack_despite_crc_error,anl_can_protocol.vhd,CAUGHT BIT_FAULTS

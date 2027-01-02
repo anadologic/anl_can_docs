@@ -1,6 +1,6 @@
 # CAN verification
 
-**All 56 tests passed in QuestaSim 10.7c and in Vivado XSim 2023.2 on 31 December 2026.** The RTL was compiled as VHDL-93 and the self-checking benches as VHDL-2008. This report covers simulation only. The [hardware test](validation.md) has its own report.
+**All 56 tests passed in QuestaSim 10.7c and in Vivado XSim 2023.2 on 1 January 2027.** The RTL was compiled as VHDL-93 and the self-checking benches as VHDL-2008. This report covers simulation only. The [hardware test](validation.md) has its own report.
 
 ## Test totals
 
@@ -49,9 +49,17 @@ The bench runs the complete Nexys A7-100T designs from the board clock to the se
 
 The bench shortens the start delay and the timeout. It keeps the clocks and the baud rate. The CRC-32 matches an independent calculation in the host script.
 
+### MicroBlaze design
+
+A separate bench runs the compiled firmware on the processor model of Vivado XSim at 1 Mbit/s. The nodes are two instances of the IP Catalog package. The firmware checked a filter on each node, sent the 88 frames and served the interrupts. The CRC-32 and the LEDs were correct with the bus inside the FPGA and with an external bus that has a 240 ns transceiver loop delay. QuestaSim did not run this bench.
+
+## C driver
+
+The host test runs the driver against a register model on the PC. It passed 669 checks. They cover the offsets and bit masks, the limits of every setting, the order of the accesses, filter changes, events that are pending at the start, and each error result. The driver was also changed in 24 ways, for example with a wrong mask or a missing wait. The test failed in all 24 cases.
+
 ## Injected RTL faults
 
-Each of 42 copies of the RTL received one fault and ran the native or the AXI4-Lite group in QuestaSim. The tests caught **42 of 42**. A native copy without a fault passed. The [list](faults_20261231.csv) names the first test that failed for each fault.
+Each of 42 copies of the RTL received one fault and ran the native or the AXI4-Lite group in QuestaSim. The tests caught **42 of 42**. A native copy without a fault passed all tests. The [list](faults_20270101.csv) names the first test that failed for each fault.
 
 | Source | Injected faults |
 | --- | --- |
